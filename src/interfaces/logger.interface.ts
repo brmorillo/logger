@@ -58,6 +58,46 @@ export interface ILogger {
 export type LoggerType = 'pino' | 'winston' | 'console';
 
 /**
+ * File rotation interval options
+ */
+export type RotationInterval = 'hourly' | 'daily';
+
+/**
+ * File transport configuration
+ */
+export interface FileTransportConfig {
+  /**
+   * Directory to store log files
+   * @default './logs'
+   */
+  logDir: string;
+
+  /**
+   * Rotation interval for log files
+   * @default 'hourly'
+   */
+  rotationInterval?: RotationInterval;
+
+  /**
+   * Maximum number of days to retain log files
+   * @default 7
+   */
+  maxRetentionDays?: number;
+
+  /**
+   * Whether to compress old log files
+   * @default true
+   */
+  compress?: boolean;
+
+  /**
+   * File name pattern (without timestamp)
+   * @default 'app'
+   */
+  fileNamePattern?: string;
+}
+
+/**
  * Logger configuration options
  */
 export interface LoggerOptions {
@@ -78,4 +118,10 @@ export interface LoggerOptions {
    * @default false
    */
   prettyPrint?: boolean;
+
+  /**
+   * File transport configuration
+   * When provided, logs will be written to files with automatic rotation
+   */
+  fileTransport?: FileTransportConfig;
 }
