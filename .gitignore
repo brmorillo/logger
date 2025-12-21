@@ -1,6 +1,8 @@
 # Logs
-logs
+logs/
+test-logs/
 *.log
+*.log.gz
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

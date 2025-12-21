@@ -1,6 +1,6 @@
 # @brmorillo/logger
 
-A flexible and extensible logging library for TypeScript/JavaScript applications, supporting multiple logger implementations (Pino, Winston, Console) with a simple, unified API.
+A flexible and extensible logging library for TypeScript/JavaScript applications, supporting multiple logger implementations (Pino, Winston, Console) with automatic file persistence, rotation, and compression.
 
 [![npm version](https://img.shields.io/npm/v/@brmorillo/logger.svg)](https://www.npmjs.com/package/@brmorillo/logger)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -9,11 +9,7 @@ A flexible and extensible logging library for TypeScript/JavaScript applications
 ## 🚀 Quick Start
 
 ```bash
-# Install (includes Pino logger by default)
 bun add @brmorillo/logger
-
-# Optional: Install Winston if needed
-bun add winston
 ```
 
 ```typescript
@@ -28,51 +24,68 @@ const logger = LogService.getInstance({
 logger.info('Hello, world!', { user: 'Bruno' });
 ```
 
-## Features
-
-- 🚀 **Pino Logger Included**: High-performance Pino logger comes pre-installed
-- 🎯 **Simple API**: Unified interface for all loggers
-- 🔧 **Flexible Configuration**: Easy to configure and customize
-- 📦 **Multiple Logger Support**: Pino (default), Winston (optional), and Console
-- 🎨 **Pretty Printing**: Optional formatted output for development
-- 🏭 **Singleton Pattern**: Global logger instance management
-- 🔄 **Runtime Reconfiguration**: Change logger settings on the fly
-- 🌐 **Universal**: Works with Node.js, Bun, and browsers
-- ✅ **100% TypeScript**: Full type safety with comprehensive types
-- 🔌 **Framework Ready**: Easy integration with NestJS, Express, Fastify, etc.
-- 🎭 **Auto Fallback**: Automatically falls back to console if needed
-
-## Installation
-
-```bash
-# Using bun (recommended)
-bun add @brmorillo/logger
-
-# Using npm
-npm install @brmorillo/logger
-
-# Using yarn
-yarn add @brmorillo/logger
-
-# Using pnpm
-pnpm add @brmorillo/logger
-```
-
-### Optional Dependencies
-
-Install Winston only if you need its advanced features:
-
-```bash
-# For Winston (feature-rich with multiple transports)
-bun add winston
-```
-
-> **Note**: Pino comes pre-installed and is the recommended logger for production use. Winston and Console loggers are also available if needed.
-
-## Quick Start
+### With File Persistence
 
 ```typescript
 import { LogService } from '@brmorillo/logger';
+
+const logger = LogService.getInstance({
+  type: 'pino',
+  level: 'info',
+  fileTransport: {
+    logDir: './logs',
+    rotationInterval: 'hourly',
+    maxRetentionDays: 7,
+    compress: true,
+  },
+});
+
+logger.info('Logs saved to console AND files!');
+```
+
+## ✨ Features
+
+### 🚀 High Performance
+
+- **Pino Logger Included**: High-performance JSON logging pre-installed
+- **Zero Dependencies**: Pino comes bundled, Winston is optional
+- **Fast & Lightweight**: Minimal overhead for production workloads
+
+### 📁 File Persistence
+
+- **Automatic Rotation**: Hourly or daily log file rotation
+- **Compression**: Auto-compress old logs to `.log.gz` (saves ~85% space)
+- **Smart Cleanup**: Configurable retention policy (e.g., keep 7 days)
+- **Dual Output**: Write to console AND files simultaneously
+
+### 🔧 Developer Experience
+
+- **Simple API**: Unified interface for all logger types
+- **TypeScript First**: Full type safety with comprehensive types
+- **Multiple Loggers**: Pino (default), Winston (optional), Console
+- *📦 Installation
+
+```bash
+# Bun (recommended)
+bun add @brmorillo/logger
+
+# npm
+npm install @brmorillo/logger
+
+# yarn
+yarn add @brmorillo/logger
+
+# pnpm
+pnpm add @brmorillo/logger
+```
+
+**Optional:** Install Winston only if needed
+
+```bash
+bun add winston
+```
+
+> **Note**: Pino comes pre-installed. Winston is only needed for advanced transport features.ort { LogService } from '@brmorillo/logger';
 
 // Get logger instance with default configuration (Pino)
 const logger = LogService.getInstance();
@@ -82,6 +95,7 @@ logger.info('Application started');
 logger.warn('This is a warning');
 logger.error('An error occurred', { error: new Error('Test') });
 logger.debug('Debug information', { userId: 123 });
+
 ```
 
 ## Configuration
@@ -98,67 +112,81 @@ const logger = LogService.getInstance({
 });
 ```
 
-### Using Different Loggers
+### File Persistence Configuration
 
-#### Console Logger (No dependencies)
-
-```typescript
-const logger = LogService.getInstance({
-  type: 'console',
-  level: 'debug',
-});
-```
-
-#### Pino Logger (High performance)
+Enable automatic file persistence with rotation and compression:
 
 ```typescript
-const logger = LogService.getInstance({
-  type: 'pino',
-  level: 'info',
-  prettyPrint: process.env.NODE_ENV !== 'production',
-});
-```
+imp⚙️ Configuration
 
-#### Winston Logger (Feature-rich)
-
-```typescript
-const logger = LogService.getInstance({
-  type: 'winston',
-  level: 'info',
-  prettyPrint: true,
-});
-```
-
-### Runtime Reconfiguration
-
-```typescript
-const logger = LogService.getInstance({ type: 'console' });
-
-// Later, switch to Pino
-logger.configure({
-  type: 'pino',
-  level: 'debug',
-  prettyPrint: true,
-});
-```
-
-## Usage Examples
-
-### Basic Logging
+### Basic Setup
 
 ```typescript
 import { LogService } from '@brmorillo/logger';
 
-const logger = LogService.getInstance();
-
-// Simple messages
-logger.info('User logged in');
-logger.warn('High memory usage detected');
-logger.error('Failed to connect to database');
-logger.debug('Request details', { method: 'GET', path: '/api/users' });
+const logger = LogService.getInstance({
+  type: 'pino',        // 'pino' | 'winston' | 'console'
+  level: 'info',       // 'error' | 'warn' | 'info' | 'debug'
+  prettyPrint: true,   // Formatted output (dev only)
+});
 ```
 
-### Logging with Metadata
+### Production Setup (with File Persistence)
+
+```typescript
+import { LogService } from '@brmorillo/logger';
+
+const logger = LogService.getInstance({
+  type: 'pino',
+  level: 'info',
+  prettyPrint: false,
+  fileTransport: {
+    logDir: './logs',
+    rotationInterval: 'hourly',  // or 'daily'
+    maxRetentionDays: 7,
+    compress: true,
+    fileNamePattern: 'app',      // app-2025-12-21-14.log
+  },
+});
+```
+
+**File Structure Example:**
+
+```
+logs/
+├── app-2025-12-21-14.log       # Current hour (active)
+├── app-2025-12-21-13.log.gz    # Compressed
+├── app-2025-12-21-12.log.gz
+└── app-2025-12-21-11.log.gz
+```
+
+### Environment-Based Configuration
+
+```typescript
+const isProd = process.env.NODE_ENV === 'production';
+
+const logger = LogService.getInstance({
+  type: 'pino',
+  level: process.env.LOG_LEVEL || 'info',
+  prettyPrint: !isProd,
+  fileTransport: isProd ? {
+    logDir: './logs',
+    rotationInterval: 'hourly',
+    maxRetentionDays: 7,
+    compress: true,
+  } : undefined,
+});
+```
+
+### FileTransport Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `logDir` | `string` | **required** | Directory to store log files |
+| `rotationInterval` | `'hourly' \| 'daily'` | `'hourly'` | Rotation frequency |
+| `maxRetentionDays` | `number` | `7` | Days to keep logs |
+| `compress` | `boolean` | `true` | Gzip compression |
+| `fileNamePattern` | `string` | `'app'` | File name prefix |
 
 ```typescript
 logger.info('User action', { 
@@ -177,32 +205,34 @@ logger.error('Payment failed', {
 ### Express.js Integration
 
 ```typescript
-import express from 'express';
+imp📝 Usage Examples
+
+### Basic Logging
+
+```typescript
 import { LogService } from '@brmorillo/logger';
 
-const app = express();
-const logger = LogService.getInstance({
-  type: 'pino',
-  level: 'info',
-});
+const logger = LogService.getInstance();
 
-// Logging middleware
-app.use((req, res, next) => {
-  logger.info('Incoming request', {
-    method: req.method,
-    path: req.path,
-    ip: req.ip,
-  });
-  next();
+logger.info('User logged in');
+logger.warn('High memory usage detected');
+logger.error('Failed to connect to database');
+logger.debug('Request details', { method: 'GET', path: '/api/users' });
+```
+
+### W
+
 });
 
 app.get('/', (req, res) => {
   logger.debug('Home route accessed');
   res.send('Hello World!');
 });
+
 ```
 
 ### NestJS Integration
+Custom Logger
 
 ```typescript
 import { Injectable, LoggerService as NestLoggerService } from '@nestjs/common';
@@ -213,13 +243,11 @@ export class LoggerService implements NestLoggerService {
   private logger = LogService.getInstance({
     type: 'pino',
     level: 'info',
-  });
-
-  log(message: string, context?: string) {
-    this.logger.info(message, { context });
-  }
-
-  error(message: string, trace?: string, context?: string) {
+    prettyPrint: process.env.NODE_ENV !== 'production',
+    fileTransport: process.env.NODE_ENV === 'production' ? {
+      logDir: './logs'
+app.use((req, res, next) => {
+  logger.info('Request', { method: req.method, path: req.path, ip: req.ip error(message: string, trace?: string, context?: string) {
     this.logger.error(message, { trace, context });
   }
 
@@ -244,29 +272,22 @@ const logger = LogService.getInstance({
   level: 'info',
 });
 
+const fastifHook
+
+```typescript
+import Fastify from 'fastify';
+import { LogService } from '@brmorillo/logger';
+
+const logger = LogService.getInstance({ type: 'pino', level: 'info' });
 const fastify = Fastify();
 
 fastify.addHook('onRequest', (request, reply, done) => {
-  logger.info('Request received', {
-    method: request.method,
-    url: request.url,
-  });
+  logger.info('Request', { method: request.method, url: request.url });
   done();
 });
 
-fastify.get('/', async (request, reply) => {
-  logger.debug('Processing home route');
-  return { hello: 'world' };
-});
-```
-
-## API Reference
-
-### LogService
-
-#### `getInstance(options?: LoggerOptions): LogService`
-
-Gets the singleton instance of LogService.
+fastify.get('/', async () => {
+  logger.debug('Hof LogService.
 
 ```typescript
 const logger = LogService.getInstance({
@@ -278,48 +299,75 @@ const logger = LogService.getInstance({
 
 #### `configure(options: LoggerOptions): void`
 
-Reconfigures the logger with new options.
+📚 API Reference
+
+### LogService Methods
 
 ```typescript
-logger.configure({ type: 'winston', level: 'debug' });
+// Get singleton instance
+const logger = LogService.getInstance(options?: LoggerOptions);
+
+// Reconfigure at runtime
+logger.configure(options: LoggerOptions);
+
+// Logging methods
+logger.info(message: string, ...meta: any[]);
+logger.warn(message: string, ...meta: any[]);
+logger.error(message: string, ...meta: any[]);
+logger.debug(message: string, ...meta: any[]);
 ```
 
-#### `info(message: string, ...meta: any[]): void`
-
-Logs an informational message.
-
-#### `warn(message: string, ...meta: any[]): void`
-
-Logs a warning message.
-
-#### `error(message: string, ...meta: any[]): void`
-
-Logs an error message.
-
-#### `debug(message: string, ...meta: any[]): void`
-
-Logs a debug message.
-
-### LoggerOptions
+### LoggerOptions Interface
 
 ```typescript
 interface LoggerOptions {
-  type?: 'pino' | 'winston' | 'console';  // Default: 'pino'
-  level?: 'error' | 'warn' | 'info' | 'debug';  // Default: 'info'
-  prettyPrint?: boolean;  // Default: false
+  type?: 'pino' | 'winston' | 'console';         // Default: 'pino'
+  level?: 'error' | 'warn' | 'info' | 'debug';   // Default: 'info'
+  prettyPrint?: boolean;                          // Default: false
+  fileTransport?: FileTransportConfig;            // Optional
 }
+
+interface FileTransportConfig {
+  logDir: string;                                 // Required
+  rotationInterval?: 'hourly' | 'daily';         // Default: 'hourly'
+  maxRetentionDays?: number;                     // Default: 7
+  compress?: boolean;                             // Default: true
+  fileNamePattern?: string;                       // Default: 'app'
+}st BUCKET_NAME = 'my-app-logs';
+
+async function uploadLogs() {
+  const files = await readdir(LOG_DIR);
+  
+  // Upload only .log.gz files (compressed logs)
+  for (const file of files) {
+    if (file.endsWith('.log.gz')) {
+      const filePath = join(LOG_DIR, file);
+      const fileContent = await readFile(filePath);
+      
+      await s3Client.send(
+        new PutObjectCommand({
+          Bucket: BUCKET_NAME,
+          Key: `logs/${file}`,
+          Body: fileContent,
+          ContentType: 'application/gzip',
+        })
+      );
+      
+      // Delete local file after successful upload
+      await unlink(filePath);
+      console.log(`Uploaded and deleted: ${file}`);
+    }
+  }
+}
+
+uploadLogs().catch(console.error);
 ```
 
-## Environment-Based Configuration
+Schedule with cron to run every hour:
 
-```typescript
-import { LogService } from '@brmorillo/logger';
-
-const logger = LogService.getInstance({
-  type: process.env.LOGGER_TYPE as any || 'pino',
-  level: process.env.LOG_LEVEL || 'info',
-  prettyPrint: process.env.NODE_ENV !== 'production',
-});
+```bash
+# Crontab: Run 5 minutes after each hour
+5 * * * * cd /path/to/app && bun run scripts/upload-logs.ts
 ```
 
 ## Performance Considerations
@@ -333,20 +381,79 @@ const logger = LogService.getInstance({
 - ✅ Node.js >= 18
 - ✅ Bun >= 1.0
 - ✅ TypeScript >= 5.0
-- ✅ ES Modules and CommonJS
+- ✅🚀 Advanced Usage
 
-## Contributing
+### Upload Logs to S3
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+```typescript
+// scripts/upload-logs.ts
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { readdir, readFile, unlink } from 'fs/promises';
 
-## License
+const s3 = new S3Client({ region: 'us-east-1' });
 
-MIT © Bruno Morillo
+async function uploadLogs() {
+  const files = await readdir('./logs');
+  
+  for (const file of files) {
+    if (file.endsWith('.log.gz')) {
+      const content = await readFile(`./logs/${file}`);
+      
+      await s3.send(new PutObjectCommand({
+        Bucket: 'my-app-logs',
+        Key: `logs/${file}`,
+        Body: content,
+        ContentType: 'application/gzip',
+      }));
+      
+      await unlink(`./logs/${file}`);
+      console.log(`Uploaded: ${file}`);
+    }
+  }
+}
 
-## Related Packages
+uploadLogs();
+```
 
-- [@brmorillo/utils](https://github.com/brmorillo/utils) - Utility library that includes this logger and more
+**Schedule with cron:**
 
-## Support
+```bash
+5 * * * * cd /app && bun run scripts/upload-logs.ts
+```
 
-For issues, questions, or contributions, please visit the [GitHub repository](https://github.com/brmorillo/logger).
+### Performance Tips
+
+| Logger | Performance | Use Case |
+|--------|-------------|----------|
+| **Pino** | ⚡ Fastest | Production, high-throughput |
+| **Winston** | 🚀 Fast | Complex transports, legacy |
+| **Console** | 💻 Simple | Development, debugging |📋 Requirements
+
+- Node.js >= 18
+- Bun >= 1.0
+- TypeScript >= 5.0
+
+Supports both ES Modules and CommonJS.
+
+## 📖 Documentation
+
+- [File Persistence Guide](docs/FILE_PERSISTENCE.md) - Complete guide for log rotation & compression
+- [Examples](examples-file-persistence.ts) - Working code examples
+
+## 🤝 Contributing
+
+Contributions welcome! Please submit a Pull Request.
+
+## 📄 License
+
+MIT © [Bruno Morillo](https://github.com/brmorillo)
+
+## 🔗 Links
+
+- [GitHub Repository](https://github.com/brmorillo/js-logger)
+- [npm Package](https://www.npmjs.com/package/@brmorillo/logger)
+- [Issues](https://github.com/brmorillo/js-logger/issues)
+
+---
+
+Made with ❤️ by [Bruno Morillo](https://github.com/brmorillo)
